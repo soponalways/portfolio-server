@@ -9,7 +9,10 @@ const port = 3000
 
 // Middleware
 app.use(express.json());
-app.use(cors()); 
+app.use(cors({
+    origin: ['http://localhost:5173', 'https://sopon-islam.web.app'],
+    
+})); 
 
 app.get('/', (req, res) => {
     res.send('Hello World!')
@@ -31,7 +34,7 @@ const client = new MongoClient(uri, {
 async function run() {
     try {
         // Connect the client to the server	(optional starting in v4.7)
-        await client.connect();
+        // await client.connect();
 
         // collections 
         const db = client.db("MyDb")
@@ -72,17 +75,18 @@ async function run() {
             transporter.sendMail(mailOptions, function (error, info) {
                 if (error) {
                     console.log(error);
+                    return res.status(500).send({ success: false, message: "Failed to send message." });
                 } else {
                     console.log('Email sent: ' + info.response);
+                    return res.status(200).send({ success: true, message: "Message sent successfully!" });
                 }
             });
-           return res.send({ success: true, message: "Message sent successfully!" });
         })
         
         
         // Send a ping to confirm a successful connection
-        await client.db("admin").command({ ping: 1 });
-        console.log("Pinged your deployment. You successfully connected to MongoDB!");
+        // await client.db("admin").command({ ping: 1 });
+        // console.log("Pinged your deployment. You successfully connected to MongoDB!");
     } finally {
         // Ensures that the client will close when you finish/error
         await client.close();
